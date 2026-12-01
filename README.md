@@ -14,6 +14,7 @@
 recordings from multiple Reolink cameras simultaneously.**
 
 [Overview](#overview) •
+[Preview](#application-preview) •
 [Features](#features) •
 [Installation](#installation) •
 [Usage](#usage) •
@@ -47,18 +48,17 @@ bulk recording retrieval from multiple Reolink RLC-811A cameras.
 
 ---
 
-<!-- Re-enable once screenshots/application.png is added:
 ## Application Preview
 
 <div align="center">
 
 ![Reolink Camera Bulk Downloader GUI](screenshots/application.png)
 
-*Simultaneous recording retrieval with independent camera monitoring.*
+*The main window with three example cameras, ready to download. Each camera gets its own status, file count and folder shortcut.*
 
 </div>
 
--->
+---
 
 ## Features
 

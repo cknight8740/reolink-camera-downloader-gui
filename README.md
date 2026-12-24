@@ -472,6 +472,14 @@ recording retrieval.
 - [x] Download cancellation
 - [x] Resizable application interface
 
+### Phase 1.5 — Reliability and Security (on `main`, not in a numbered version yet)
+
+- [x] Password sent over standard input instead of the command line
+- [x] **Cancel All** can be retried, and a leftover process no longer blocks closing
+- [x] Folder totals counted in the background, so the window doesn't freeze
+- [x] Clear message when the destination is empty
+- [ ] Confirm these changes with a real camera
+
 ### Phase 2 — Download Intelligence
 
 - [ ] Accurate per-camera completion percentages
@@ -509,6 +517,7 @@ recording retrieval.
 
 | Version | Description |
 | :--- | :--- |
+| Unreleased | Password kept off the command line, more reliable cancel, no freezes on large folders. |
 | v3.0.0 | Resizable interface, improved layout, and display scaling. |
 | v2.0.0 | Parallel downloads and independent camera monitoring. |
 | v1.0.0 | Initial graphical interface and sequential downloading. |

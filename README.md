@@ -446,12 +446,14 @@ recording retrieval.
 | Duplicate Detection | Previously downloaded recordings are not automatically skipped. |
 | Integrity Verification | File hash and size verification are not implemented. |
 | Interrupted Downloads | Incomplete local files may remain. |
-| Credential Handling | Credentials are passed to the backend as process arguments. |
+| Credential Handling | The username is passed to the backend as a process argument. The password is too, but only when the backend's own Python isn't found; the activity log says when this happens. |
 
 > [!CAUTION]
-> Masked password entry prevents passwords from being displayed
-> in the graphical interface, but does not prevent privileged
-> local users from potentially inspecting process arguments.
+> The password is sent to the backend over standard input, so it
+> does not appear in process arguments. If the activity log notes
+> that the downloader's Python was not found, the password is on the
+> command line, where other local programs can read it. Reinstall the
+> backend with `uv tool install` to correct this.
 
 ---
 

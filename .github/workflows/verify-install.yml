@@ -1,0 +1,37 @@
+name: verify-install
+on: { push: { branches: [tmp/verify-install] } }
+permissions: { contents: read }
+jobs:
+  win:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: policy like a fresh Windows PC
+        run: |
+          Set-ExecutionPolicy Restricted -Scope CurrentUser -Force -ErrorAction SilentlyContinue
+          Get-ExecutionPolicy -List | Out-String
+          exit 0
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/verify/win.ps1 "### Step 1" 0
+        shell: cmd
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/verify/win.ps1 "### Step 1" 1
+        shell: cmd
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/verify/win.ps1 "### Step 2" 0
+        shell: cmd
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/verify/win.ps1 "### Step 2" 1
+        shell: cmd
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/verify/win.ps1 "### Step 3" 0
+        shell: cmd
+      - name: step 4 edit, then step 5 launch
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/verify/gui.ps1
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/verify/win.ps1 "### Optional" 0
+        shell: cmd
+      - name: ffmpeg in a new window
+        run: |
+          $env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')
+          (ffmpeg -version) | Select-Object -First 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shot, path: shot.png, if-no-files-found: ignore }

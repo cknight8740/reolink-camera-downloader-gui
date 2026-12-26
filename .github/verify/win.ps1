@@ -5,5 +5,6 @@ if ($From) { if (!$b.Contains($From)) { throw "no $From" }; $b=$b.Replace($From,
 Write-Host "----- $Heading [$N]"; Write-Host $b; Write-Host "-----"
 $env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')
 $f="$env:TEMP\block.ps1"; Set-Content $f $b -Encoding UTF8
+if ($env:BLOCK_CWD) { cd (Join-Path $HOME $env:BLOCK_CWD) }
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File $f 2>&1 | ForEach-Object { "$_" } | Select-Object -Last 45
 Write-Host "exit $LASTEXITCODE"; $global:LASTEXITCODE=0

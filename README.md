@@ -127,11 +127,13 @@ Git is needed because the downloader is installed straight from GitHub.
 
 ```powershell
 winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements
-winget install --id astral-sh.uv -e --source winget --accept-source-agreements --accept-package-agreements
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-"No available upgrade found" means it was already installed, which is
-fine. If `winget` itself is not recognized, install **App Installer**
+The second line is the installer from
+[uv's own guide](https://docs.astral.sh/uv/getting-started/installation/).
+If the first says "No available upgrade found", Git was already
+installed, which is fine. If `winget` itself is not recognized, install **App Installer**
 from the Microsoft Store first.
 
 **Close PowerShell and open a new one**, then check both. Each command
@@ -219,11 +221,19 @@ this step is needed.
 ### Optional — Save as MP4
 
 Without `ffmpeg`, recordings are saved as raw `.h264` or `.h265` files,
-which VLC plays. To get `.mp4` files, install it, then close PowerShell,
-open a new one and repeat step 5:
+which VLC plays. To get `.mp4` files, open PowerShell once more, this
+time by right-clicking **Windows PowerShell** and choosing **Run as
+administrator**, and install it:
 
 ```powershell
 winget install --id Gyan.FFmpeg -e --source winget --accept-source-agreements --accept-package-agreements
+```
+
+Close all PowerShell windows, open a normal one and check that this
+prints a version. Then repeat step 5:
+
+```powershell
+ffmpeg -version
 ```
 
 ---

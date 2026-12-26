@@ -89,7 +89,8 @@ bulk recording retrieval from multiple Reolink RLC-811A cameras.
 | Operating System | Microsoft Windows |
 | PowerShell | Windows PowerShell 5.1 |
 | GUI Framework | Windows Forms |
-| Package Manager | `uv` |
+| Package Manager | `uv` (installed in step 1) |
+| Source Download | Git (installed in step 1) |
 | Download Backend | `reolink-downloader` |
 | Network | Direct connectivity to configured cameras |
 | Authentication | Valid camera credentials |
@@ -111,91 +112,119 @@ downloader and installed camera firmware.
 
 ## Installation
 
-### Step 1 — Install uv
+These steps are for Windows 10 or 11. Do them in order, in the same
+Windows account you will use the downloader with.
 
-If `uv` is not already installed, install it using:
+To open PowerShell, press **Start**, type `powershell` and choose
+**Windows PowerShell**. Paste one block at a time and press **Enter**.
+Don't choose "Run as administrator"; if Windows asks for permission
+during an install, choose **Yes**.
+
+### Step 1 — Install Git and uv
+
+Git is needed because the downloader is installed straight from GitHub.
+`uv` installs it, and fetches the right Python by itself.
 
 ```powershell
-winget install --id=astral-sh.uv -e
+winget install --id Git.Git -e --source winget --accept-source-agreements --accept-package-agreements
+winget install --id astral-sh.uv -e --source winget --accept-source-agreements --accept-package-agreements
 ```
 
-Close and reopen PowerShell after installation.
+"No available upgrade found" means it was already installed, which is
+fine. If `winget` itself is not recognized, install **App Installer**
+from the Microsoft Store first.
 
-Verify that `uv` is available:
+**Close PowerShell and open a new one**, then check both. Each command
+prints a version number:
 
 ```powershell
+git --version
 uv --version
 ```
 
 ### Step 2 — Install the Reolink Downloader
 
-Install the underlying download utility:
-
 ```powershell
 uv tool install git+https://github.com/deviantintegral/reolink-downloader
+uv tool update-shell
 ```
 
-Verify the installation:
+The second command puts the downloader where Windows can find it.
+**Close PowerShell and open a new one** again, then check:
 
 ```powershell
 reolink-downloader --help
 ```
 
-If the command is not recognized, refresh the terminal session
-and verify that the uv tools directory is included in your PATH.
+It prints a block of text that starts with `usage: reolink-downloader`.
 
 ### Step 3 — Download the GUI
 
-Download `CameraDownloader.ps1` from this repository and place
-it in a convenient location.
+This makes a `ReolinkDownloader` folder in your user folder and saves
+the script in it:
 
-For example:
-
-```text
-C:\Tools\ReolinkDownloader\CameraDownloader.ps1
+```powershell
+New-Item -ItemType Directory -Force "$HOME\ReolinkDownloader" | Out-Null
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/cknight8740/reolink-camera-downloader-gui/main/CameraDownloader.ps1 -OutFile "$HOME\ReolinkDownloader\CameraDownloader.ps1"
 ```
 
-### Step 4 — Configure Your Cameras
+### Step 4 — Enter Your Cameras' Addresses
 
-Open the PowerShell script in your preferred text editor.
+You need each camera's IP address. In the Reolink app or client it is
+in the camera's settings, under the network information.
 
-Locate the `$CameraIPs` line near the top of the script and
-replace the example addresses with those of your own cameras:
+Check that this PC can reach a camera, using its address instead of
+`192.168.1.101`. The last line has to say `TcpTestSucceeded : True`:
+
+```powershell
+Test-NetConnection 192.168.1.101 -Port 9000
+```
+
+Open the script in Notepad:
+
+```powershell
+notepad "$HOME\ReolinkDownloader\CameraDownloader.ps1"
+```
+
+Near the top is this line:
 
 ```powershell
 $CameraIPs = @('192.168.1.101','192.168.1.102','192.168.1.103')
 ```
 
-Example camera inventory:
-
-| Camera | IP Address |
-| :--- | :--- |
-| Camera 1 | 192.168.1.101 |
-| Camera 2 | 192.168.1.102 |
-| Camera 3 | 192.168.1.103 |
-
-Save the script after updating the configuration.
-
-### Step 5 — Launch the Application
-
-Right-click `CameraDownloader.ps1` and select:
-
-**Run with PowerShell**
-
-Alternatively, launch the application from PowerShell:
+Replace the three example addresses with your own. Keep the quotes, and
+put a comma between addresses. With one camera it looks like this:
 
 ```powershell
-powershell.exe -NoProfile -STA -File ".\CameraDownloader.ps1"
+$CameraIPs = @('192.168.1.50')
 ```
 
+Save with **Ctrl+S** and close Notepad.
+
+### Step 5 — Start It
+
+```powershell
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "$HOME\ReolinkDownloader\CameraDownloader.ps1"
+```
+
+A window named **Reolink Camera Bulk Downloader v3** opens with your
+cameras listed. Leave PowerShell open while you use it. Next time, only
+this step is needed.
+
 > [!NOTE]
-> If Windows blocks the downloaded script, review its contents
-> and unblock it if permitted by your organization's security
-> policies.
->
-> ```powershell
-> Unblock-File -Path ".\CameraDownloader.ps1"
-> ```
+> Windows blocks scripts by default. `-ExecutionPolicy Bypass` allows
+> this one script for this one run and changes no setting. On a work PC,
+> your organization's policy can still block it.
+
+### Optional — Save as MP4
+
+Without `ffmpeg`, recordings are saved as raw `.h264` or `.h265` files,
+which VLC plays. To get `.mp4` files, install it, then close PowerShell,
+open a new one and repeat step 5:
+
+```powershell
+winget install --id Gyan.FFmpeg -e --source winget --accept-source-agreements --accept-package-agreements
+```
 
 ---
 
@@ -404,10 +433,10 @@ have not been independently validated.
 
 | Issue | Recommended Action |
 | :--- | :--- |
-| Downloader not recognized | Verify installation and PATH configuration. |
+| Downloader not recognized | Run `uv tool update-shell`, then close PowerShell and open a new one. |
 | Invalid credentials | Verify username, password, and case sensitivity. |
 | Unable to connect | Verify camera availability and firewall access. |
-| Script execution blocked | Review applicable PowerShell execution policies. |
+| "Running scripts is disabled on this system" | Start it with the full command in [step 5](#step-5--start-it), including `-ExecutionPolicy Bypass`. |
 | Downloads appear stalled | Review the activity log and destination folder. |
 | Recording will not play | Verify file format, transfer completion, and player compatibility. |
 | Insufficient disk space | Select a destination with additional available storage. |
